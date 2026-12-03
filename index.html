@@ -2,102 +2,51 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PC View Buypass</title>
-  <link rel="manifest" href="manifest.json">
   <style>
-    body {
-      font-family: sans-serif;
-      margin: 20px;
-      background-color: #f9f9f9;
-      color: #333;
-    }
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .input-group {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    input[type="text"] {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 16px;
-    }
-    button {
-      padding: 10px 20px;
-      background-color: #0066cc;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-    button:hover {
-      background-color: #0052a3;
-    }
-    .settings {
-      font-size: 14px;
-      color: #555;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    input[type="number"] {
-      width: 60px;
-      padding: 4px;
-    }
+    body { font-family: sans-serif; margin: 20px; background: #f9f9f9; color: #333; }
+    .box { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type="text"] { flex: 1; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
+    input[type="number"] { width: 70px; padding: 6px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 10px 20px; font-size: 16px; background: #0066cc; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0052a3; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="box">
     <h3>PC版レイアウトで開く</h3>
-    <div class="input-group">
-      <input type="text" id="urlInput" value="https://example.com" placeholder="https://example.com">
-      <button onclick="openPCView()">開く</button>
+    <div class="row">
+      <input type="text" id="urlInput" value="https://example.com" placeholder="https://...">
+      <button onclick="launch()">開く</button>
     </div>
-    <div class="settings">
-      <label for="scaleInput">表示倍率 (初期値 0.4):</label>
-      <input type="number" id="scaleInput" value="0.4" step="0.05" min="0.1" max="1.0">
+    <div>
+      <label>表示倍率: <input type="number" id="scaleInput" value="0.4" step="0.05" min="0.1" max="1.0"></label>
     </div>
   </div>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
-    }
-
-    async function openPCView() {
-      let targetUrl = document.getElementById('urlInput').value.trim();
-      const scaleVal = document.getElementById('scaleInput').value || '0.4';
-
-      if (!targetUrl) return;
-      if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
-        targetUrl = 'https://' + targetUrl;
+    function launch() {
+      let url = document.getElementById('urlInput').value.trim();
+      if (!url) return;
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
       }
-
-      const methodUrl = new URL('manifest.json', window.location.href).href;
+      const scale = document.getElementById('scaleInput').value || '0.4';
+      const viewerUrl = `${location.origin}/viewer.html?url=${encodeURIComponent(url)}&scale=${encodeURIComponent(scale)}`;
 
       try {
         const request = new PaymentRequest(
           [{
-            supportedMethods: methodUrl,
-            data: { url: targetUrl, scale: scaleVal }
+            supportedMethods: location.origin + '/pay/main.json',
+            data: { url: viewerUrl }
           }],
-          { total: { label: 'Total', amount: { currency: 'USD', value: '0.00' } } }
+          { total: { label: '_', amount: { value: '1', currency: 'USD' } } }
         );
-        await request.show();
+        request.show().catch(err => alert('エラー: ' + err.message));
       } catch (e) {
-        if (e.name !== 'AbortError') {
-          alert('エラー: ' + e.message);
-        }
+        alert('非対応: ' + e.message);
       }
     }
   </script>
