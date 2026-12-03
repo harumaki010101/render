@@ -1,0 +1,8 @@
+{
+  "default_applications": [
+    "https://onrender.com"
+  ],
+  "supported_origins": [
+    "https://onrender.com"
+  ]
+}
