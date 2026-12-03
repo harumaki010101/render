@@ -1,0 +1,10 @@
+{
+  "name": "PC View Buypass",
+  "short_name": "PCView",
+  "icons": [],
+  "serviceworker": {
+    "src": "sw.js",
+    "scope": "./",
+    "use_cache": false
+  }
+}
